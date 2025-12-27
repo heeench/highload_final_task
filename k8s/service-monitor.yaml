@@ -1,0 +1,15 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: go-service-monitor
+  labels:
+    app: go-service
+spec:
+  selector:
+    matchLabels:
+      app: go-service
+  endpoints:
+  - port: http
+    path: /prometheus
+    interval: 15s
+

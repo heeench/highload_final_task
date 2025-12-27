@@ -1,0 +1,38 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: go-service-alerts
+  labels:
+    app: go-service
+spec:
+  groups:
+  - name: anomalies
+    interval: 30s
+    rules:
+    - alert: HighAnomalyRate
+      expr: rate(anomalies_detected_total[1m]) > 5
+      for: 1m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High anomaly rate detected"
+        description: "Anomaly rate is {{ $value }} anomalies per minute"
+    
+    - alert: HighLatency
+      expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 0.05
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High latency detected"
+        description: "95th percentile latency is {{ $value }}s"
+    
+    - alert: ServiceDown
+      expr: up{job="go-service"} == 0
+      for: 1m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Go service is down"
+        description: "Go service has been down for more than 1 minute"
+
